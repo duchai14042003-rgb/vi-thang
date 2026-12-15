@@ -1,0 +1,55 @@
+name: Cập nhật giá vàng
+
+on:
+  schedule:
+    # Giờ UTC: 0–14 UTC = 7h–21h giờ Việt Nam, mỗi giờ một lần
+    - cron: '7 0-14 * * *'
+  push:
+    branches: [main]
+    paths-ignore: ['gold.json', 'gold-history.json']
+  workflow_dispatch: {}   # nút "Run workflow" để chạy ngay
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: gold
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lấy giá vàng Bảo Tín Minh Châu + PNJ
+        run: node scripts/fetch-gold.mjs || echo "Lần này không lấy được giá, giữ giá cũ"
+
+      - name: Lưu giá vào repo
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add gold.json gold-history.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Giá vàng $(TZ=Asia/Ho_Chi_Minh date +'%d/%m/%Y %H:%M')" && git push)
+
+      - name: Giữ lịch chạy (GitHub tự tắt lịch sau 60 ngày không hoạt động)
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/gold.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

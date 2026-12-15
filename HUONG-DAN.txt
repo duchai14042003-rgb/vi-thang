@@ -1,0 +1,66 @@
+VÍ THÁNG – HƯỚNG DẪN CÀI ĐẶT (GIÁ VÀNG BẢO TÍN MINH CHÂU)
+
+CÁCH APP LẤY GIÁ VÀNG
+  - Một trình lấy giá chạy miễn phí trên GitHub, mỗi giờ từ 7h–21h, đọc bảng giá
+    Bảo Tín Minh Châu (được giavang.org đăng lại) và PNJ, ghi vào tệp gold.json.
+  - App đọc gold.json mỗi khi mở. Mặc định chọn "VRTL – Nhẫn tròn trơn 999.9".
+    Đổi loại vàng ở tab Tài sản > thẻ "Giá vàng hôm nay".
+  - Bạn chỉ cần nhập "mua được mấy chỉ". App tự tính:
+      Tiền mua      = số chỉ × giá BTMC bán ra
+      Đang đáng giá = tổng số chỉ × giá BTMC mua vào (tiền thực nhận nếu bán)
+  - Nếu chưa có giá BTMC, app tạm dùng giá PNJ và báo cho bạn biết.
+
+Thư mục gồm:
+  index.html, sw.js, manifest.webmanifest, icon-*.png   – app
+  version.json                                           – số phiên bản + ghi chú "có gì mới"
+  scripts/fetch-gold.mjs                                 – trình lấy giá
+  .github/workflows/gold.yml                             – lịch chạy tự động trên GitHub
+
+════════════════════════════════════════
+CÁCH 1 (KHUYÊN DÙNG) – Đặt app trên GitHub Pages, có giá BTMC tự động
+  1. Tạo tài khoản tại github.com.
+  2. Bấm "+" (góc trên phải) > New repository. Tên: vi-thang. Chọn Public > Create repository.
+  3. Bấm "uploading an existing file". Giải nén zip, mở thư mục vi-thang-app,
+     chọn TẤT CẢ bên trong (cả thư mục .github và scripts), kéo vào trang > Commit changes.
+     Thư mục .github bị ẩn? Mac: bấm Cmd + Shift + . (dấu chấm). Windows: File Explorer > View > Hidden items.
+     Kiểm tra: trong repo phải thấy thư mục .github.
+  4. Settings > Pages > Build and deployment > Source: chọn "GitHub Actions".
+  5. Settings > Actions > General > Workflow permissions: chọn "Read and write permissions" > Save.
+  6. Tab Actions > bấm "Cập nhật giá vàng" > Run workflow > Run workflow. Đợi dấu tích xanh (1–2 phút).
+  7. Link app: https://<tên-tài-khoản>.github.io/vi-thang/
+     Từ giờ giá tự cập nhật mỗi giờ (7h–21h), không cần làm gì thêm.
+
+CÁCH 2 – Giữ app trên Netlify, chỉ dùng GitHub để lấy giá
+  1. Làm bước 1–6 của Cách 1 (bước 4 vẫn cần để trình lấy giá chạy).
+  2. Mở app trên Netlify > tab Cài đặt > "Nguồn giá vàng", dán link:
+       https://raw.githubusercontent.com/<tên-tài-khoản>/vi-thang/main/gold.json
+     rồi bấm "Kiểm tra ngay".
+  3. Cập nhật app trên Netlify: kéo thả thư mục vi-thang-app mới vào trang Netlify của bạn.
+
+════════════════════════════════════════
+CÀI LÊN ĐIỆN THOẠI
+  iPhone : mở link bằng Safari > nút Chia sẻ > "Thêm vào MH chính".
+  Android: mở link bằng Chrome > menu ⋮ > "Cài đặt ứng dụng".
+  Đã cài bản cũ (trước 1.4.0)? Đóng hẳn app rồi mở lại 1–2 lần để nhận bản 1.4.0.
+  Từ bản 1.4.0 trở đi, app tự báo khi có bản mới (xem phần dưới).
+
+════════════════════════════════════════
+CẬP NHẬT KHI CÓ TÍNH NĂNG MỚI
+  Trên điện thoại: khi có bản mới, đầu app hiện thanh xanh "Có bản mới x.y.z · Cập nhật"
+  kèm danh sách thay đổi. Bấm vào là app tải bản mới nhất. Dữ liệu chi tiêu, tiết kiệm,
+  vàng vẫn giữ nguyên. Có thể kiểm tra tay ở Cài đặt > Phiên bản > "Kiểm tra cập nhật".
+  App tự kiểm tra mỗi lần mở, mỗi lần quay lại app và 30 phút/lần.
+
+  Khi Claude làm xong tính năng mới, bạn chỉ cần đưa tệp mới lên:
+    GitHub : vào repo > Add file > Upload files > kéo index.html + version.json
+             (và tệp nào khác Claude báo có đổi) > Commit. Đợi 1–2 phút.
+    Netlify: kéo thả cả thư mục vi-thang-app mới vào trang Netlify của bạn.
+  Quan trọng: index.html và version.json phải đưa lên CÙNG LÚC, vì số phiên bản trong
+  2 tệp phải giống nhau. Nếu chỉ đưa version.json, thanh "Cập nhật" sẽ báo mãi.
+
+LƯU Ý
+  - Dữ liệu chi tiêu lưu trên chính điện thoại. Thỉnh thoảng vào Cài đặt > Tạo mã sao lưu > Sao chép,
+    dán vào Ghi chú/Zalo để phòng mất máy.
+  - Giá lấy từ trang tổng hợp (giavang.org) chứ không phải trực tiếp từ BTMC, có thể chậm vài phút
+    so với bảng giá ở cửa hàng. Khi mua thật, nếu tiệm báo giá khác: bấm "Sửa giá 1 chỉ".
+  - Nếu tab Actions báo lỗi đỏ nhiều lần liền: trang nguồn có thể đã đổi giao diện. Gửi ảnh lỗi để sửa.

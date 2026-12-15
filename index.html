@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ví Tháng – Quản lý chi tiêu</title>
+<meta name="claude:search" content="Ứng dụng quản lý chi tiêu cá nhân trên điện thoại: nhập lương mỗi tháng, chi phí cố định, khoản tiết kiệm và ngân sách chi tiêu, rồi app tự tính hạn mức được tiêu mỗi ngày. Ghi nhanh từng khoản như ăn trưa, cafe, đổ xăng; xem lịch nhiệt chi tiêu theo ngày. Trang tài sản cộng tiền tiết kiệm và vàng tính theo chỉ, quy đổi theo giá vàng cập nhật hằng ngày. Kiểu sổ ngân sách, budget app, expense tracker.">
+<meta name="theme-color" content="#e3120b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ví Tháng">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#5b6670,#9db0ba);--pan:light-dark(#e3ecf0,#1a2830);--line:light-dark(#d3dde2,#27363f);--red:light-dark(#e3120b,#ff5b4f);--sl:light-dark(#2e6f8e,#71b6d6);--gold:light-dark(#a07410,#e2b74c);--card:light-dark(#ffffff,#142229)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sl);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:calc(14px + env(safe-area-inset-top)) 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 9px;border-radius:2px}
+.top h1{font-size:34px;line-height:1.05;margin:8px 0 2px}
+.top .date{color:var(--mut);font-size:14px}
+.sync{font-size:12px;color:var(--mut);text-align:right;white-space:nowrap}
+.sync i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:5px;vertical-align:middle}
+.sync.cloud i{background:var(--sl)}.sync.err i{background:var(--red)}
+</style>
+<div class="app">
+<header class="top">
+  <div>
+    <span class="tag">Ví Tháng</span>
+    <h1 id="ttl">Hôm nay</h1>
+    <div class="date" id="dt"></div>
+  </div>
+  <div class="sync" id="sync"><i></i>Lưu trên máy này</div>
+</header>
+
+<style>
+h2{font-size:22px;margin:26px 0 10px}
+h3{font-size:19px;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+h3 .mut{font-family:Inter,sans-serif;font-size:15px;font-weight:600}
+.mut{color:var(--mut)}
+.smp{font-size:13px;color:var(--mut);background:var(--pan);padding:8px 12px;border-radius:8px;margin:0 0 12px}
+.hero{background:var(--pan);border-radius:14px;padding:18px;margin-bottom:12px}
+.hero .lbl{margin:0;color:var(--mut);font-size:14px;font-weight:600}
+.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:44px;line-height:1.05;margin:6px 0 12px;color:var(--sl);overflow-wrap:anywhere}
+.hero.neg .big{color:var(--red)}
+.meter{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sl);border-radius:6px}
+.hero.neg .meter i{background:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px;font-size:13px;color:var(--mut)}
+.two b{display:block;color:var(--ink);font-size:17px}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.kpis div,.assetmini{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.kpis small,.assetmini small{display:block;color:var(--mut);font-size:13px}
+.kpis b{display:block;font-size:17px;margin:2px 0}
+.kpis span,.assetmini span{font-size:13px;color:var(--mut)}
+b.r,.r{color:var(--red)}b.s,.s{color:var(--sl)}
+.assetmini{display:block;width:100%;text-align:left;margin-bottom:12px}
+.assetmini b{display:block;font-size:22px;font-family:"Source Serif 4",serif;color:var(--gold)}
+.alert{display:block;width:100%;text-align:left;background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 14px;font-weight:600;font-size:15px;margin-bottom:12px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:9px 14px;min-height:44px;font-size:15px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.empty{color:var(--mut);font-size:15px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.it .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.it .m{flex:1;background:none;border:0;padding:0;text-align:left;min-height:40px}
+.it .m b{display:block;font-weight:600;font-size:15px}
+.it .m small{color:var(--mut);font-size:13px}
+.it .a{font-weight:600;white-space:nowrap}
+.x{border:0;background:none;color:var(--mut);font-size:20px;width:44px;height:44px;border-radius:8px;flex:none}
+.x.arm{background:var(--red);color:#fff;font-size:13px;font-weight:700}
+.dayh{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 0;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:600;font-size:15px}
+.btn.red{background:var(--red);color:#fff}.btn.sl{background:var(--sl);color:#fff}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.link{border:0;background:none;color:var(--sl);font-weight:600;padding:0 0 0 4px;text-decoration:underline;min-height:0}
+.steps{margin:6px 0 14px;padding-left:20px}.steps li{margin:6px 0}
+</style>
+<style>
+.upd{display:none;width:100%;text-align:left;border:0;border-radius:12px;background:var(--sl);color:#fff;padding:12px 14px;margin:0 0 14px;min-height:44px}
+.upd.on{display:block}
+.upd b{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.upd b span{background:#fff;color:var(--sl);border-radius:8px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.upd ul{margin:6px 0 0;padding-left:18px;font-size:13px;opacity:.95}
+</style>
+<button class="upd" id="upd" data-act="doUpdate" aria-live="polite"></button>
+<main id="view"></main>
+</div>
+
+<style>
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--card)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mnav b{font-family:"Source Serif 4",serif;font-size:22px}
+.mnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:110px;font-size:13px;font-family:ui-monospace,monospace}
+.hint{display:block;font-style:normal;font-size:13px;color:var(--sl);min-height:0;margin-top:3px}
+.hintl{font-size:14px;color:var(--mut);margin:-4px 0 14px}
+.warn{background:var(--red);color:#fff;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.alloc{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--pan);margin:4px 0 10px}
+.alloc i{display:block;height:100%}
+.arow{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.arow i{width:10px;height:10px;border-radius:2px;flex:none}
+.arow span{flex:1}.arow em{font-style:normal;color:var(--mut);width:44px;text-align:right}
+.hc{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hc:last-child{border-bottom:0}
+.hc span{flex:1}.hc small{display:block;color:var(--mut);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:var(--sl);color:#fff}.pill.mid{background:var(--gold);color:#fff}.pill.bad{background:var(--red);color:#fff}
+.fx{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.fx .n{flex:1;font-size:15px}.fx b{font-weight:600;white-space:nowrap}
+.ck{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:none;color:transparent;font-weight:800;flex:none;margin:7px}
+.ck.on{background:var(--sl);border-color:var(--sl);color:#fff}
+.addrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.cal button{aspect-ratio:1;border:0;border-radius:8px;font-size:13px;font-weight:600;background:var(--pan);padding:0;color:var(--ink)}
+.cal .l1{background:light-dark(#cfe3ec,#1f3a48)}.cal .l2{background:light-dark(#8dbcd2,#2e6f8e)}
+.cal .l3{background:light-dark(#f6a29c,#8c2a24);}.cal .l4{background:var(--red);color:#fff}
+.cal .fut{background:none;border:1px dashed var(--line);color:var(--mut)}
+.cal .td{outline:2px solid var(--ink);outline-offset:1px}
+.cal .sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.calk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:10px}
+.calk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cb{padding:7px 0}
+.cb div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.cb div span{color:var(--mut)}
+.cb .t{height:8px;background:var(--pan);border-radius:4px;overflow:hidden}
+.cb .t i{display:block;height:100%;border-radius:4px}
+</style>
+
+<style>
+.ahero{background:var(--pan);border-radius:14px;padding:18px;margin-bottom:14px}
+.ahero .big{color:var(--gold)}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.split i{display:block;height:100%}
+.prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.prices div{background:var(--pan);border-radius:10px;padding:12px}
+.prices small{display:block;font-size:13px;color:var(--mut)}
+.prices b{display:block;font-size:19px;font-family:"Source Serif 4",serif}
+.prices span{font-size:12px;color:var(--mut)}
+.spark{width:100%;height:70px;display:block;margin:12px 0 4px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}.kv span{color:var(--mut)}.kv b{font-weight:600;text-align:right}
+.ph{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 64px;gap:6px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ph.hd{color:var(--mut);font-weight:600}
+.ph span:not(:first-child){text-align:right}
+</style>
+
+<style>
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:20}
+.fab[hidden]{display:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:50px;font-weight:600}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--red)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;transform:translateY(105%);transition:transform .22s ease}
+.sheet.open{transform:none}.sheet-bg.open{display:block}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:22px}
+.amt{font-family:"Source Serif 4",serif;font-size:34px!important;font-weight:600;text-align:center;padding:10px!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-radius:10px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:8px;min-height:40px;font-weight:600}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<button class="fab" id="fab" data-act="addExp" aria-label="Thêm khoản chi">+</button>
+<nav class="tabbar">
+  <button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hôm nay</button>
+  <button data-act="tab" data-tab="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tháng</button>
+  <button data-act="tab" data-tab="assets"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18V11M10 18V7M14 18v-9M18 18V4"/></svg>Tài sản</button>
+  <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
+</nav>
+<div class="sheet-bg" id="sbg" data-act="close"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= Phiên bản app =================
+   Mỗi lần thêm tính năng: tăng APP_VERSION ở đây VÀ trong version.json (2 số phải giống nhau) */
+const APP_VERSION='1.4.0';
+/* ================= Danh mục & tiện ích ================= */
+const CATS=[['Ăn sáng','#d9822b'],['Ăn trưa','#e3120b'],['Ăn tối','#9c3b2c'],['Cafe','#7a5230'],['Xăng xe','#2e6f8e'],['Đi chợ','#3f8f5a'],['Mua sắm','#8e4b8e'],['Giải trí','#c2185b'],['Sức khỏe','#00897b'],['Hiếu hỉ','#a07410'],['Khác','#6b7780']];
+const catColor=n=>(CATS.find(c=>c[0]===n)||CATS[CATS.length-1])[1];
+const LK='vithang_v1',TK='vithang_tab';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const mkey=s=>s.slice(0,7);
+const dim=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m,0).getDate()};
+const mLabel=k=>{const[y,m]=k.split('-');return 'Tháng '+(+m)+'/'+y};
+const shiftM=(k,n)=>{const[y,m]=k.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const dLabel=s=>{const[,m,d]=s.split('-');return d+'/'+m};
+const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const dLong=s=>{const[y,m,d]=s.split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]+', '+pad(d)+'/'+pad(m)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>Math.round(n||0).toLocaleString('vi-VN');
+const V=n=>N(n)+' đ';
+const C=n=>(+n||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
+const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const $=id=>document.getElementById(id);
+
+/* Nhập tiền linh hoạt: 35k, 1.5tr, 15tr, 1,2 tỷ, 1.500.000 */
+function parseMoney(v){
+  let s=String(v??'').toLowerCase().replace(/\s|đ|vnd|vnđ/g,'');
+  if(!s)return 0;
+  let mult=1;
+  if(/(tỷ|ty|b)$/.test(s)){mult=1e9;s=s.replace(/(tỷ|ty|b)$/,'')}
+  else if(/(triệu|trieu|tr|m)$/.test(s)){mult=1e6;s=s.replace(/(triệu|trieu|tr|m)$/,'')}
+  else if(/k$/.test(s)){mult=1e3;s=s.slice(0,-1)}
+  const n=mult>1?parseFloat(s.replace(',','.')):parseFloat(s.replace(/[.,]/g,''));
+  return isNaN(n)?0:Math.round(n*mult);
+}
+const parseNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
+
+/* ================= Dữ liệu ================= */
+function blank(){return{v:1,months:{},savings:[],gold:[],prices:[],goldType:'Nhẫn tròn trơn Bảo Tín Minh Châu',goldCode:'',goldPicked:false,feedUrl:'',feed:null,feedAt:0,sample:false}}
+let S=(()=>{try{const s=localStorage.getItem(LK);if(s)return Object.assign(blank(),JSON.parse(s))}catch(e){}return blank()})();
+let tab=(()=>{try{return localStorage.getItem(TK)||'today'}catch(e){return 'today'}})();
+let viewM=mkey(today()),selDay=null,showAll=false,db=null,base='',dirty=new Set(),writing=false;
+const hasData=()=>Object.keys(S.months).length||S.savings.length||S.gold.length||S.prices.some(x=>!x.auto);
+
+/* Tháng chưa có thì kế thừa kế hoạch tháng trước (lương, cố định, tiết kiệm, ngân sách) */
+function M(k,create){
+  let m=S.months[k];
+  if(!m){
+    const p=S.months[shiftM(k,-1)];
+    m={income:p?p.income:0,other:p?p.other:0,saving:p?p.saving:0,budget:p?p.budget:0,
+       fixed:p?p.fixed.map(f=>({id:uid(),name:f.name,amount:f.amount,paid:false})):[],
+       exp:[],savedDone:false,closed:false};
+    if(create)S.months[k]=m;else m.inherited=!!p;
+  }
+  return m;
+}
+
+/* ================= Tính toán ================= */
+function calc(k){
+  const m=M(k),n=dim(k),t=today(),cur=mkey(t);
+  const income=(m.income||0)+(m.other||0);
+  const fixed=sum(m.fixed,f=>f.amount||0),fixedPaid=sum(m.fixed.filter(f=>f.paid),f=>f.amount||0);
+  const saving=m.saving||0,budget=m.budget||0;
+  const suggested=Math.max(0,income-fixed-saving);
+  const spent=sum(m.exp,e=>e.amount);
+  const day=k===cur?new Date().getDate():(k<cur?n:0);
+  const spentBefore=k===cur?sum(m.exp.filter(e=>e.date<t),e=>e.amount):0;
+  const spentToday=k===cur?sum(m.exp.filter(e=>e.date===t),e=>e.amount):0;
+  const daysLeft=n-day+1;
+  const daily=k===cur?Math.max(0,(budget-spentBefore)/daysLeft):0;
+  return{m,n,income,fixed,fixedPaid,saving,budget,suggested,spent,day,spentToday,daily,
+    leftToday:daily-spentToday,remaining:budget-spent,base:budget/n,unalloc:income-fixed-saving-budget};
+}
+const savBal=()=>sum(S.savings,t=>t.amount);
+const pricesFor=()=>S.prices.filter(x=>!x.code||x.code===S.goldCode);
+const latestPrice=()=>pricesFor().sort((a,b)=>a.date<b.date?1:-1)[0]||null;
+const priceOn=d=>pricesFor().filter(x=>x.date<=d).sort((a,b)=>a.date<b.date?1:-1)[0]||latestPrice();
+/* Vàng: giá vốn bình quân; định giá theo giá MUA VÀO (số tiền thực nhận nếu bán) */
+function goldStats(){
+  let chi=0,cost=0;
+  S.gold.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(t=>{
+    if(t.chi>0){chi+=t.chi;cost+=t.chi*t.price}
+    else{const q=Math.min(chi,-t.chi),avg=chi?cost/chi:0;chi-=q;cost-=avg*q}
+  });
+  const p=latestPrice(),value=p?chi*p.buy:0;
+  return{chi,cost,avg:chi?cost/chi:0,value,pl:value-cost,p};
+}
+const totalAssets=()=>savBal()+goldStats().value;
+
+/* ================= Giá vàng tự động =================
+   1) gold.json (cùng thư mục app, hoặc link dán trong Cài đặt): giá Bảo Tín Minh Châu + PNJ,
+      do GitHub Actions lấy về mỗi giờ (xem scripts/fetch-gold.mjs)
+   2) Dự phòng: lấy trực tiếp bảng giá công khai của PNJ
+   3) Không được thì dùng giá gần nhất / nhập tay. Mọi giá quy về đồng / chỉ. */
+const PNJ='https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00';
+const normP=v=>{v=+v||0;if(v&&v<1e6)v*=1000;if(v>5e7)v/=10;return Math.round(v)};
+const sig=ms=>{try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}catch(e){return undefined}};
+const isBTMC=x=>/b[aả]o t[ií]n minh ch[aâ]u|btmc/i.test(x.shop||'')||/^BTMC:/.test(x.code);
+let fetching=false,autoState='idle',feedBase=null;
+async function getJSON(u){
+  try{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{signal:sig(8000),cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+  return null;
+}
+async function getFeed(){
+  let items=[],updated='';feedBase=null;
+  for(const u of ['gold.json',(S.feedUrl||'').trim()].filter(x=>/^(https:\/\/|gold\.json)/.test(x))){
+    const j=await getJSON(u);
+    if(j&&Array.isArray(j.items)){
+      const it=j.items.map(x=>({code:String(x.code),shop:String(x.shop||j.source||''),name:String(x.name),buy:+x.buy||0,sell:+x.sell||0,updated:String(x.updated||j.updated||'')})).filter(x=>x.buy>0&&x.sell>0);
+      if(it.length){items=it;updated=String(j.updated||'');feedBase=u.replace(/gold\.json.*$/,'');break}
+    }
+  }
+  if(!items.some(x=>x.shop==='PNJ')){
+    try{
+      const r=await fetch(PNJ,{signal:sig(8000),cache:'no-store'});
+      if(r.ok){const j=await r.json();
+        (j.data||[]).filter(x=>x&&x.masp&&+x.giamua>0&&+x.giaban>0).forEach(x=>items.push({code:'PNJ:'+x.masp,shop:'PNJ',name:String(x.tensp||x.masp),buy:normP(x.giamua),sell:normP(x.giaban),updated:String(j.updateDate||'')}));}
+    }catch(e){}
+  }
+  return items.length?{items,updated}:null;
+}
+async function mergeHistory(){
+  if(feedBase===null)return;
+  try{
+    const j=await getJSON(feedBase+'gold-history.json'),arr=j&&j[S.goldCode];if(!Array.isArray(arr))return;
+    const have=new Set(pricesFor().map(x=>x.date));
+    arr.forEach(x=>{if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&!have.has(x.date)&&+x.buy>0)S.prices.push({date:x.date,buy:+x.buy,sell:+x.sell||+x.buy,code:S.goldCode,auto:true,src:'Lịch sử'})});
+  }catch(e){}
+}
+function pickItem(items){
+  return (S.goldPicked&&items.find(x=>x.code===S.goldCode))
+    ||items.find(x=>isBTMC(x)&&/nh[aẫ]n tr[oò]n tr[ơo]n/i.test(x.name))
+    ||items.find(isBTMC)
+    ||items.find(x=>x.code===S.goldCode)
+    ||items.find(x=>/N24K$/.test(x.code))||items[0];
+}
+function applyFeed(){
+  const f=S.feed;if(!f||!f.items||!f.items.length)return;
+  const it=pickItem(f.items);
+  S.goldCode=it.code;S.goldType=(it.shop?it.shop+' · ':'')+it.name;
+  S.prices=S.prices.filter(x=>!(x.date===today()&&(!x.code||x.code===it.code)));
+  S.prices.push({date:today(),buy:it.buy,sell:it.sell,code:it.code,auto:true,src:it.shop||'tự động',upd:it.updated||f.updated||''});
+}
+async function autoPrice(force){
+  const p=latestPrice();
+  if(fetching||(!force&&p&&p.date===today()&&p.auto&&Date.now()-(S.feedAt||0)<30*60e3))return;
+  fetching=true;autoState='loading';if(tab==='assets')render();
+  const f=await getFeed();fetching=false;
+  if(f){S.feed=f;S.feedAt=Date.now();applyFeed();await mergeHistory();autoState='ok';mark('assets')}
+  else autoState='fail';
+  if(tab==='today'||tab==='assets')render();
+}
+
+/* ================= Lưu trữ: máy + đồng bộ tài khoản ================= */
+function setSync(s){const el=$('sync');el.className='sync '+s;el.lastChild.textContent={local:'Lưu trên máy này',cloud:'Đã đồng bộ tài khoản',saving:'Đang lưu…',err:'Lỗi đồng bộ, sẽ thử lại'}[s]}
+function lsSave(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function mark(...keys){keys.forEach(k=>dirty.add(k));lsSave();flush()}
+const allKeys=()=>['assets',...Object.keys(S.months).map(k=>'m-'+k)];
+function docFor(k){
+  if(k==='assets')return{key:k,savings:S.savings,gold:S.gold,prices:S.prices,goldType:S.goldType,sample:!!S.sample};
+  return Object.assign({key:k},S.months[k.slice(2)]);
+}
+async function flush(){
+  if(!db||writing||!dirty.size)return;
+  writing=true;setSync('saving');
+  const k=[...dirty][0];dirty.delete(k);
+  try{
+    if(k.startsWith('del:'))await db.doc(base+'/'+k.slice(4)).delete();
+    else if(k==='assets'||S.months[k.slice(2)])await db.doc(base+'/'+k).set(JSON.parse(JSON.stringify(docFor(k))));
+    writing=false;
+    if(dirty.size)flush();else setSync('cloud');
+  }catch(e){dirty.add(k);writing=false;setSync('err');setTimeout(flush,5000)}
+}
+function replaceAll(ns){
+  const old=allKeys();S=ns;const nw=allKeys();
+  old.filter(k=>!nw.includes(k)).forEach(k=>dirty.add('del:'+k));
+  nw.forEach(k=>dirty.add(k));lsSave();flush();
+}
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+(async()=>{
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    base='data/users/'+id;
+    const snap=await timeout(d.collection(base).get(),10000);
+    const cached=!!(snap.metadata&&snap.metadata.fromCache);
+    if(snap.docs.length){
+      const ns=blank();
+      snap.docs.forEach(doc=>{
+        const x=Object.assign({},doc.data()),k=x.key||doc.id;delete x.key;
+        if(k==='assets')Object.assign(ns,{savings:x.savings||[],gold:x.gold||[],prices:x.prices||[],goldType:x.goldType||ns.goldType,sample:!!x.sample});
+        else if(k&&k.startsWith('m-'))ns.months[k.slice(2)]=x;
+      });
+      S=ns;lsSave();db=d;setSync('cloud');render();autoPrice(true);
+    }else if(!cached){
+      db=d;
+      if(hasData())allKeys().forEach(k=>dirty.add(k));
+      setSync('cloud');flush();
+    }
+  }catch(e){setSync('local')}
+})();
+
+/* ================= Giao diện ================= */
+/* ================= Kiểm tra bản mới =================
+   Đọc version.json trên máy chủ; nếu số phiên bản lớn hơn bản đang chạy thì hiện thanh "Cập nhật". */
+const verNum=v=>String(v||'0').split('.').map(x=>parseInt(x,10)||0);
+const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+let latest=null,checking=false;
+async function checkUpdate(manual){
+  if(checking)return;checking=true;
+  let j=null;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+  checking=false;
+  const el=$('upd');
+  if(j&&j.version&&newer(j.version,APP_VERSION)){
+    let tried=null;try{tried=sessionStorage.getItem('vt_upd_try')}catch(e){}
+    latest=j;
+    if(tried===String(j.version)&&!manual){el.classList.remove('on');return}
+    const notes=Array.isArray(j.notes)?j.notes.slice(0,4).map(n=>'<li>'+esc(n)+'</li>').join(''):'';
+    el.innerHTML=`<b>Có bản mới ${esc(j.version)}<span>Cập nhật</span></b>${notes?'<ul>'+notes+'</ul>':''}`;
+    el.classList.add('on');
+    if(manual)toast('Có bản mới '+j.version);
+  }else{
+    el.classList.remove('on');latest=null;
+    if(manual)toast(j?'Bạn đang dùng bản mới nhất ('+APP_VERSION+')':'Không kiểm tra được, hãy bật mạng và thử lại');
+  }
+}
+async function doUpdate(){
+  if(!latest)return;
+  lsSave();
+  try{sessionStorage.setItem('vt_upd_try',String(latest.version))}catch(e){}
+  $('upd').innerHTML='<b>Đang tải bản mới…</b>';
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(latest.version)+location.hash);
+}
+const view=$('view');
+function render(){
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('fab').hidden=!(tab==='today'||tab==='month');
+  $('ttl').textContent={today:'Hôm nay',month:'Kế hoạch tháng',assets:'Tài sản',settings:'Cài đặt'}[tab];
+  $('dt').textContent=dLong(today())+'/'+today().slice(0,4);
+  view.innerHTML=({today:vToday,month:vMonth,assets:vAssets,settings:vSettings})[tab]();
+}
+const sampleNote=()=>S.sample?'<p class="smp">Đang xem dữ liệu mẫu. Xóa trong Cài đặt khi bắt đầu dùng thật.</p>':'';
+
+function expList(list){
+  return list.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(e=>`
+  <div class="it"><span class="dot" style="background:${catColor(e.cat)}"></span>
+    <button class="m" data-act="editExp" data-id="${esc(e.id)}" data-d="${esc(e.date)}"><b>${esc(e.cat)}</b><small>${e.note?esc(e.note)+' · ':''}${dLabel(e.date)}</small></button>
+    <span class="a">−${N(e.amount)}</span>
+    <button class="x" data-act="delExp" data-id="${esc(e.id)}" data-d="${esc(e.date)}" data-confirm aria-label="Xóa">×</button></div>`).join('');
+}
+
+function vToday(){
+  const k=mkey(today()),c=calc(k);let h=sampleNote();
+  if(!hasData())return h+`<section class="hero"><p class="lbl">Bắt đầu trong 3 bước</p>
+    <ol class="steps"><li>Nhập lương và thu nhập của tháng.</li><li>Khai báo chi phí cố định và khoản tiết kiệm để riêng.</li><li>Đặt ngân sách chi tiêu. App tự chia ra hạn mức từng ngày.</li></ol>
+    <div class="btns"><button class="btn red" data-act="tab" data-tab="month">Lập kế hoạch tháng</button><button class="btn ghost" data-act="sample">Xem với dữ liệu mẫu</button></div></section>`;
+  if(!c.budget)h+=`<section class="hero"><p class="lbl">Chưa có ngân sách chi tiêu cho ${mLabel(k)}</p><p>Nhập lương, chi phí cố định và số tiền được tiêu để app tính hạn mức mỗi ngày.</p><button class="btn red" data-act="tab" data-tab="month">Lập kế hoạch tháng</button></section>`;
+  else{
+    const neg=c.leftToday<0,w=c.daily?Math.min(100,c.spentToday/c.daily*100):100;
+    const diff=c.spent-c.base*c.day;
+    h+=`<section class="hero${neg?' neg':''}"><p class="lbl">${neg?'Hôm nay đã vượt hạn mức':'Hôm nay còn được tiêu'}</p>
+      <div class="big">${neg?'−':''}${V(Math.abs(c.leftToday))}</div>
+      <div class="meter"><i style="width:${w}%"></i></div>
+      <div class="two"><span>Hạn mức hôm nay<b>${V(c.daily)}</b></span><span>Đã tiêu hôm nay<b>${V(c.spentToday)}</b></span></div>
+      <p class="note">Hạn mức = (ngân sách tháng − đã tiêu trước hôm nay) ÷ ${c.n-c.day+1} ngày còn lại. Hôm nay tiêu ít thì những ngày sau được tiêu nhiều hơn, và ngược lại.</p></section>
+    <div class="kpis"><div><small>Ngân sách còn lại</small><b class="${c.remaining<0?'r':''}">${V(c.remaining)}</b><span>${c.n-c.day} ngày nữa hết tháng</span></div>
+      <div><small>Nhịp chi tiêu</small><b class="${diff>0?'r':'s'}">${diff>0?'Nhanh hơn':'Chậm hơn'} ${V(Math.abs(diff))}</b><span>so với kế hoạch tới hôm nay</span></div></div>`;
+  }
+  const p=latestPrice(),g=goldStats();
+  if(S.gold.length&&autoState==='fail'&&(!p||p.date!==today()))h+=`<button class="alert" data-act="priceSheet">Chưa lấy được giá vàng hôm nay. Chạm để nhập tay</button>`;
+  h+=`<button class="assetmini" data-act="tab" data-tab="assets"><small>Tổng tài sản</small><b>${V(totalAssets())}</b><span>Tiết kiệm ${V(savBal())} · Vàng ${C(g.chi)} chỉ${p?' · giá '+dLabel(p.date):''}</span></button>`;
+  h+='<h2>Ghi nhanh</h2><div class="chips">'+CATS.map(c=>`<button class="chip" data-act="addExp" data-cat="${c[0]}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')+'</div>';
+  const list=M(k).exp.filter(e=>e.date===today());
+  h+='<h2>Chi tiêu hôm nay</h2>'+(list.length?expList(list):'<p class="empty">Chưa ghi khoản nào hôm nay.</p>');
+  return h;
+}
+
+const moneyField=(label,f,val,ph)=>`<label class="fld"><span>${label}</span><input class="money" data-plan="${f}" inputmode="decimal" value="${val?N(val):''}" placeholder="${ph||'VD: 15tr hoặc 15.000.000'}"><em class="hint"></em></label>`;
+
+function vMonth(){
+  const k=viewM,c=calc(k),m=c.m,cur=mkey(today());
+  let h=sampleNote()+`<div class="mnav"><button data-act="mShift" data-n="-1" aria-label="Tháng trước">‹</button><b>${mLabel(k)}</b><button data-act="mShift" data-n="1" aria-label="Tháng sau">›</button></div>`;
+  if(m.inherited)h+='<p class="smp">Kế hoạch đang lấy theo tháng trước. Sửa bất kỳ ô nào để lưu thành kế hoạch của tháng này.</p>';
+  /* --- Thu nhập & phân bổ --- */
+  const segs=[['Chi phí cố định',c.fixed,'#6b7780'],['Tiết kiệm',c.saving,'var(--sl)'],['Ngân sách chi tiêu',c.budget,'var(--red)'],['Chưa phân bổ (dự phòng)',Math.max(0,c.unalloc),'var(--gold)']];
+  const tot=Math.max(c.income,c.fixed+c.saving+c.budget)||1;
+  h+=`<section class="card"><h3>Thu nhập và phân bổ <span class="mut">${V(c.income)}</span></h3>
+    ${moneyField('Lương tháng','income',m.income)}
+    ${moneyField('Thu nhập khác (thưởng, làm thêm…)','other',m.other,'Để trống nếu không có')}
+    ${moneyField('Tiết kiệm: để riêng ngay khi nhận lương','saving',m.saving,'Nên từ 20% thu nhập')}
+    ${moneyField('Ngân sách chi tiêu linh hoạt trong tháng','budget',m.budget,'Ăn uống, cafe, xăng xe, mua sắm…')}
+    <p class="hintl">Tối đa nên đặt: <b>${V(c.suggested)}</b> (thu nhập − cố định − tiết kiệm)${c.suggested&&c.suggested!==m.budget?'<button class="link" data-act="useSug">Dùng số này</button>':''}</p>
+    <div class="alloc">${segs.map(s=>`<i style="width:${s[1]/tot*100}%;background:${s[2]}"></i>`).join('')}</div>
+    ${segs.map(s=>`<div class="arow"><i style="background:${s[2]}"></i><span>${s[0]}</span><b>${N(s[1])}</b><em>${pct(s[1],c.income)}%</em></div>`).join('')}
+    ${c.unalloc<0?`<p class="warn">Kế hoạch đang vượt thu nhập ${V(-c.unalloc)}. Hãy giảm ngân sách chi tiêu hoặc khoản tiết kiệm.</p>`:''}
+    <div class="two"><span>Ngân sách bình quân mỗi ngày<b>${V(c.base)}</b></span><span>Đã tiêu tháng này<b class="${c.spent>c.budget?'r':''}">${V(c.spent)}</b></span></div>
+    ${c.saving>0&&k<=cur?(m.savedDone?'<p class="note s"><b>✓ Đã chuyển khoản tiết kiệm tháng này vào Tài sản.</b></p>':`<div class="btns"><button class="btn sl full" data-act="doSave">Ghi nhận đã chuyển ${V(c.saving)} vào tiết kiệm</button></div>`):''}
+    ${k<cur&&c.budget&&c.remaining>0&&!m.closed?`<div class="btns"><button class="btn ghost full" data-act="closeMonth">Chuyển ${V(c.remaining)} chưa tiêu hết vào tiết kiệm</button></div>`:''}
+  </section>`;
+  /* --- Sức khỏe tài chính --- */
+  if(c.income){
+    const sr=pct(c.saving,c.income),fr=pct(c.fixed,c.income),need=c.fixed+c.budget,ef=need?savBal()/need:0;
+    const row=(t,sub,v,cls,lb)=>`<div class="hc"><span>${t}<small>${sub}</small></span><b>${v}</b><span class="pill ${cls}" style="flex:none">${lb}</span></div>`;
+    h+=`<section class="card"><h3>Sức khỏe tài chính</h3>
+      ${row('Tỷ lệ tiết kiệm','Nên từ 20% thu nhập trở lên',sr+'%',sr>=20?'ok':sr>=10?'mid':'bad',sr>=20?'Tốt':sr>=10?'Khá':'Thấp')}
+      ${row('Chi phí cố định','Nên dưới 50% thu nhập',fr+'%',fr<=50?'ok':fr<=60?'mid':'bad',fr<=50?'An toàn':fr<=60?'Chú ý':'Cao')}
+      ${row('Quỹ dự phòng','Tiền tiết kiệm đủ sống bao nhiêu tháng (nên 3–6)',C(Math.round(ef*10)/10)+' th',ef>=6?'ok':ef>=3?'mid':'bad',ef>=6?'Vững':ef>=3?'Khá':'Mỏng')}
+    </section>`;
+  }
+  /* --- Chi phí cố định --- */
+  h+=`<section class="card"><h3>Chi phí cố định bắt buộc <span class="mut">${V(c.fixed)}</span></h3>
+    ${m.fixed.length?m.fixed.map(f=>`<div class="fx"><button class="ck${f.paid?' on':''}" data-act="fxPaid" data-id="${esc(f.id)}" aria-label="Đánh dấu đã trả">✓</button><span class="n">${esc(f.name)}</span><b>${N(f.amount)}</b><button class="x" data-act="fxDel" data-id="${esc(f.id)}" data-confirm aria-label="Xóa">×</button></div>`).join(''):'<p class="empty">Chưa có khoản nào. VD: tiền nhà, điện nước, trả góp, học phí.</p>'}
+    ${m.fixed.length?`<p class="note">Đã trả <b class="s">${V(c.fixedPaid)}</b> · Còn phải trả <b class="${c.fixed-c.fixedPaid?'r':''}">${V(c.fixed-c.fixedPaid)}</b></p>`:''}
+    <div class="addrow"><input id="fxN" placeholder="Tên khoản"><input id="fxA" class="money" inputmode="decimal" placeholder="Số tiền"><button class="btn" data-act="fxAdd">Thêm</button></div>
+  </section>`;
+  /* --- Lịch chi tiêu --- */
+  const [yy,mm]=k.split('-').map(Number),off=(new Date(yy,mm-1,1).getDay()+6)%7,t=today();
+  const byDay={};m.exp.forEach(e=>byDay[e.date]=(byDay[e.date]||0)+e.amount);
+  let cal=['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<span class="h">${d}</span>`).join('')+'<span></span>'.repeat(off);
+  for(let i=1;i<=c.n;i++){
+    const d=k+'-'+pad(i),v=byDay[d]||0,r=c.base?v/c.base:0;
+    const l=d>t?'fut':v===0?'':r<=.6?'l1':r<=1?'l2':r<=1.5?'l3':'l4';
+    cal+=`<button class="${l}${d===t?' td':''}${d===selDay?' sel':''}" data-act="selDay" data-d="${d}" aria-label="Ngày ${i}: ${N(v)} đồng">${i}</button>`;
+  }
+  h+=`<section class="card"><h3>Lịch chi tiêu</h3><div class="cal">${cal}</div>
+    <div class="calk"><span><i style="background:var(--pan)"></i>Không chi</span><span><i class="" style="background:#cfe3ec"></i>Dưới 60% hạn mức</span><span><i style="background:#8dbcd2"></i>Trong hạn mức</span><span><i style="background:#f6a29c"></i>Vượt nhẹ</span><span><i style="background:var(--red)"></i>Vượt trên 50%</span></div></section>`;
+  /* --- Theo danh mục --- */
+  const byCat={};m.exp.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.amount);
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]),mx=cats.length?cats[0][1]:1;
+  if(cats.length)h+=`<section class="card"><h3>Chi theo danh mục</h3>${cats.map(([n,v])=>`<div class="cb"><div><b>${esc(n)}</b><span>${V(v)} · ${pct(v,c.spent)}%</span></div><div class="t"><i style="width:${v/mx*100}%;background:${catColor(n)}"></i></div></div>`).join('')}</section>`;
+  /* --- Danh sách --- */
+  const list=selDay&&mkey(selDay)===k?m.exp.filter(e=>e.date===selDay):m.exp;
+  const days=[...new Set(list.map(e=>e.date))].sort().reverse();
+  h+=`<h2>${selDay&&mkey(selDay)===k?'Chi tiêu '+dLong(selDay)+' <button class="link" data-act="selDay" data-d="">Xem cả tháng</button>':'Tất cả khoản chi'}</h2>`;
+  const shown=showAll?days:days.slice(0,4);
+  h+=days.length?shown.map(d=>{const l=list.filter(e=>e.date===d);return `<div class="dayh"><span>${dLong(d)}</span><span>${V(sum(l,e=>e.amount))}</span></div>`+expList(l)}).join(''):'<p class="empty">Chưa có khoản chi nào.</p>';
+  if(days.length>shown.length)h+=`<div class="btns"><button class="btn ghost full" data-act="showAll">Xem thêm ${days.length-shown.length} ngày</button></div>`;
+  return h;
+}
+
+function spark(prices){
+  const p=prices.slice().sort((a,b)=>a.date<b.date?-1:1).slice(-30);
+  if(p.length<2)return '';
+  const v=p.map(x=>x.buy),mn=Math.min(...v),mx=Math.max(...v),rg=mx-mn||1;
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*100).toFixed(2)},${(56-(y-mn)/rg*48).toFixed(2)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 60" preserveAspectRatio="none" aria-label="Biến động giá mua vào"><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><div class="calk"><span>${dLabel(p[0].date)}</span><span style="margin-left:auto">Thấp ${N(mn)} · Cao ${N(mx)}</span></div>`;
+}
+
+function vAssets(){
+  const g=goldStats(),sb=savBal(),tot=sb+g.value,p=g.p;
+  const hist=pricesFor().sort((a,b)=>a.date<b.date?1:-1);
+  const prev=hist[1],ch=p&&prev?p.buy-prev.buy:0;
+  let h=sampleNote()+`<section class="ahero"><p class="lbl mut" style="margin:0;font-weight:600;font-size:14px">Tổng tài sản quy ra tiền mặt</p><div class="big">${V(tot)}</div>
+    <div class="split"><i style="width:${tot?sb/tot*100:0}%;background:var(--sl)"></i><i style="width:${tot?g.value/tot*100:0}%;background:var(--gold)"></i></div>
+    <div class="two"><span>Tiền tiết kiệm · ${pct(sb,tot)}%<b>${V(sb)}</b></span><span>Vàng ${C(g.chi)} chỉ · ${pct(g.value,tot)}%<b>${V(g.value)}</b></span></div>
+    <p class="note">Vàng quy đổi theo giá tiệm mua vào hôm nay, tức số tiền bạn thực nhận nếu bán.</p></section>`;
+  if(autoState==='fail'&&(!p||p.date!==today()))h+=`<button class="alert" data-act="priceSheet">${p?'Chưa lấy được giá hôm nay, đang dùng giá ngày '+dLabel(p.date)+'. Chạm để nhập tay':'Chưa lấy được giá vàng. Chạm để nhập tay'}</button>`;
+  /* --- Giá vàng --- */
+  const status=autoState==='loading'?'Đang lấy giá mới…':p&&p.auto&&p.date===today()?`Tự động · ${esc(p.src||'')}${p.upd?' · niêm yết '+esc(p.upd):''}`:p?`Giá ngày ${dLabel(p.date)}${p.auto?'':' (nhập tay)'}`:'Chưa có giá';
+  const fi=S.feed&&S.feed.items?S.feed.items:[],shops=[...new Set(fi.map(x=>x.shop||'Khác'))];
+  const opts=fi.length?`<label class="fld"><span>Loại vàng bạn tích lũy</span><select data-set="goldCode">${shops.map(s=>`<optgroup label="${esc(s)}">${fi.filter(x=>(x.shop||'Khác')===s).map(x=>`<option value="${esc(x.code)}"${x.code===S.goldCode?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`:'';
+  const noBtmc=fi.length&&!fi.some(isBTMC)?'<p class="note" style="margin-top:0">Chưa nhận được giá Bảo Tín Minh Châu. Cần bật trình lấy giá trên GitHub (xem HUONG-DAN), tạm thời đang dùng giá PNJ.</p>':'';
+  h+=`<section class="card"><h3>Giá vàng hôm nay</h3>${noBtmc}${opts||`<p class="note" style="margin-top:0">${esc(S.goldType)}</p>`}
+    ${p?`<div class="prices"><div><small>Tiệm mua vào (1 chỉ)</small><b>${N(p.buy)}</b><span>${N(p.buy*10)} / lượng</span></div><div><small>Tiệm bán ra (1 chỉ)</small><b>${N(p.sell)}</b><span>${N(p.sell*10)} / lượng</span></div></div>`:'<p class="empty">Chưa có dữ liệu giá.</p>'}
+    <p class="note">${status}${p&&prev?` · so với ${dLabel(prev.date)}: <b class="${ch>0?'s':ch<0?'r':''}">${ch>0?'▲ +':ch<0?'▼ −':''}${N(Math.abs(ch))}</b>/chỉ`:''}</p>
+    ${autoState==='fail'?'<p class="note r" style="margin-top:4px">Không lấy được giá tự động. Hãy mở bản app đã cài và bật mạng, hoặc nhập tay.</p>':''}
+    ${spark(pricesFor())}
+    <div class="btns"><button class="btn" style="flex:1" data-act="refreshPrice">Làm mới giá</button><button class="btn ghost" style="flex:1" data-act="priceSheet">Nhập tay</button></div>
+    ${hist.length?`<div style="margin-top:14px"><div class="ph hd"><span>Ngày</span><span>Mua vào</span><span>Bán ra</span><span>±</span></div>${hist.slice(0,10).map((x,i)=>{const d=hist[i+1]?x.buy-hist[i+1].buy:0;return `<div class="ph"><span>${dLabel(x.date)}</span><span>${N(x.buy)}</span><span>${N(x.sell)}</span><span class="${d>0?'s':d<0?'r':'mut'}">${d?(d>0?'+':'−')+N(Math.abs(d)/1000)+'k':'–'}</span></div>`}).join('')}</div>`:''}
+  </section>`;
+  /* --- Vàng đang giữ --- */
+  h+=`<section class="card"><h3>Vàng tích lũy <span class="mut">${C(g.chi)} chỉ</span></h3>
+    <div class="prices" style="grid-template-columns:1fr;margin-bottom:6px"><div><small>Nếu bán hết hôm nay, bạn nhận về</small><b style="font-size:28px;color:var(--gold)">${p?V(g.value):'Chờ giá vàng'}</b><span>${C(g.chi)} chỉ × ${p?N(p.buy):'–'} (giá tiệm mua vào)</span></div></div>
+    <div class="kv"><span>Tổng tiền đã bỏ ra mua</span><b>${V(g.cost)}</b></div>
+    <div class="kv"><span>Giá vốn bình quân / chỉ</span><b>${V(g.avg)}</b></div>
+    <div class="kv"><span>Lãi / lỗ tạm tính</span><b class="${g.pl>0?'s':g.pl<0?'r':''}">${p&&g.chi?(g.pl>=0?'+':'−')+V(Math.abs(g.pl))+' ('+(g.cost?(g.pl/g.cost*100).toFixed(1):0)+'%)':'–'}</b></div>
+    <div class="btns"><button class="btn red" style="flex:2" data-act="goldSheet" data-dir="1">Mua thêm vàng</button><button class="btn ghost" style="flex:1" data-act="goldSheet" data-dir="-1">Bán</button></div>
+    ${S.gold.slice().sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="it"><span class="dot" style="background:var(--gold)"></span><span class="m" style="min-height:0"><b>${t.chi>0?'Mua':'Bán'} ${C(Math.abs(t.chi))} chỉ</b><small>${dLabel(t.date)} · ${N(t.price)}/chỉ${t.note?' · '+esc(t.note):''}</small></span><span class="a ${t.chi>0?'':'s'}">${t.chi>0?'−':'+'}${N(Math.abs(t.chi)*t.price)}</span><button class="x" data-act="delGold" data-id="${esc(t.id)}" data-confirm aria-label="Xóa">×</button></div>`).join('')}
+  </section>`;
+  /* --- Tiết kiệm --- */
+  h+=`<section class="card"><h3>Tiền tiết kiệm <span class="mut">${V(sb)}</span></h3>
+    <div class="btns" style="margin-top:0"><button class="btn sl" style="flex:1" data-act="savSheet" data-dir="1">Gửi thêm</button><button class="btn ghost" style="flex:1" data-act="savSheet" data-dir="-1">Rút ra</button></div>
+    ${S.savings.slice().sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="it"><span class="dot" style="background:var(--sl)"></span><span class="m" style="min-height:0"><b>${t.amount>0?'Gửi vào':'Rút ra'}</b><small>${dLabel(t.date)}${t.note?' · '+esc(t.note):''}</small></span><span class="a ${t.amount>0?'s':'r'}">${t.amount>0?'+':'−'}${N(Math.abs(t.amount))}</span><button class="x" data-act="delSav" data-id="${esc(t.id)}" data-confirm aria-label="Xóa">×</button></div>`).join('')||'<p class="empty">Chưa có giao dịch.</p>'}
+  </section>`;
+  return h;
+}
+
+function vSettings(){
+  return `<section class="card"><h3>Lưu trữ</h3><p class="note" style="margin-top:0">Dữ liệu luôn lưu trên máy. Khi mở trang này trong Claude và đã đăng nhập, dữ liệu còn được đồng bộ riêng vào tài khoản của bạn, chỉ bạn xem được.</p></section>
+  <section class="card"><h3>Nguồn giá vàng</h3><p class="note" style="margin-top:0">Giá Bảo Tín Minh Châu lấy từ tệp gold.json do GitHub tự cập nhật mỗi giờ. Nếu app đặt trên GitHub Pages thì không cần làm gì. Nếu app đặt ở nơi khác (Netlify), dán link gold.json vào đây:</p>
+    <label class="fld"><span>Link gold.json</span><input data-set="feedUrl" inputmode="url" value="${esc(S.feedUrl||'')}" placeholder="https://raw.githubusercontent.com/ten-ban/vi-thang/main/gold.json"></label>
+    <button class="btn ghost" data-act="refreshPrice">Kiểm tra ngay</button>
+    <p class="note">${S.feed&&S.feed.items?`Lần lấy gần nhất: ${S.feed.items.length} loại vàng (${esc([...new Set(S.feed.items.map(x=>x.shop))].join(', '))})`:'Chưa lấy được giá lần nào.'}</p></section>
+  <section class="card"><h3>Sao lưu</h3><p class="note" style="margin-top:0">Tạo mã sao lưu, bấm Sao chép rồi dán vào Ghi chú hoặc Zalo của chính bạn.</p>
+    <div class="btns"><button class="btn" data-act="backup">Tạo mã sao lưu</button><button class="btn ghost" data-act="copy">Sao chép</button></div>
+    <textarea id="bk" readonly style="margin-top:10px" placeholder="Mã sao lưu sẽ hiện ở đây"></textarea></section>
+  <section class="card"><h3>Khôi phục</h3><textarea id="rs" placeholder="Dán mã sao lưu vào đây"></textarea>
+    <label class="fld" style="margin-top:10px"><span>Hoặc chọn tệp .json</span><input type="file" id="rsf" accept=".json,application/json"></label>
+    <button class="btn" data-act="restore" data-confirm>Khôi phục (ghi đè dữ liệu hiện tại)</button></section>
+  <section class="card"><h3>Dữ liệu</h3>
+    <div class="btns" style="margin-top:0"><button class="btn ghost" data-act="sample" ${hasData()?'data-confirm':''}>Nạp dữ liệu mẫu</button><button class="btn red" data-act="reset" data-confirm>Xóa toàn bộ dữ liệu</button></div></section>
+  <section class="card"><h3>Phiên bản <span class="mut">${APP_VERSION}</span></h3><p class="note" style="margin-top:0">Khi có bản mới, thanh "Có bản mới · Cập nhật" sẽ hiện ở đầu app. Dữ liệu của bạn giữ nguyên khi cập nhật.</p>
+    <button class="btn ghost" data-act="checkUpd">Kiểm tra cập nhật</button></section>
+  <section class="card"><h3>Cách app tính</h3>
+    <div class="kv"><span>Ngân sách gợi ý</span><b>Thu nhập − Cố định − Tiết kiệm</b></div>
+    <div class="kv"><span>Hạn mức hôm nay</span><b>(Ngân sách − Đã tiêu trước hôm nay) ÷ Số ngày còn lại</b></div>
+    <div class="kv"><span>Giá vàng</span><b>Bảo Tín Minh Châu (dự phòng PNJ), tự lấy khi mở app và 30 phút/lần</b></div>
+    <div class="kv"><span>Tiền mua vàng</span><b>Số chỉ × Giá tiệm bán ra</b></div>
+    <div class="kv"><span>Giá trị vàng đang có</span><b>Số chỉ × Giá tiệm mua vào</b></div>
+    <div class="kv"><span>Tổng tài sản</span><b>Tiền tiết kiệm + Giá trị vàng</b></div>
+    <div class="kv"><span>Quy đổi</span><b>1 lượng = 10 chỉ</b></div></section>`;
+}
+
+/* ================= Bảng nhập (bottom sheet) ================= */
+function openSheet(h){$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheet').classList.add('open');$('sbg').classList.add('open');setTimeout(()=>{const f=$('sheet').querySelector('[autofocus]');if(f)f.focus()},230)}
+function closeSheet(){$('sheet').classList.remove('open');$('sbg').classList.remove('open')}
+let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+const seg=(a,b,on)=>`<div class="seg"><button data-act="seg" data-v="1" class="${on>0?'on':''}">${a}</button><button data-act="seg" data-v="-1" class="${on<0?'on':''}">${b}</button></div>`;
+const segVal=()=>+(($('sheet').querySelector('.seg .on')||{}).dataset?.v||1);
+
+function expSheet(cat,e){
+  const sel=e?e.cat:cat||'Ăn trưa';
+  openSheet(`<h3>${e?'Sửa khoản chi':'Thêm khoản chi'}</h3>
+    <input id="eA" class="money amt" inputmode="decimal" placeholder="0 đ" value="${e?N(e.amount):''}" ${e?'':'autofocus'}><em class="hint" style="text-align:center"></em>
+    <div class="chips" style="justify-content:center;margin:10px 0 14px">${[20e3,30e3,50e3,100e3,200e3,500e3].map(v=>`<button class="chip" data-act="quick" data-v="${v}">${v/1e3}k</button>`).join('')}</div>
+    <div class="chips" id="eC">${CATS.map(c=>`<button class="chip${c[0]===sel?' on':''}" data-act="pickCat" data-cat="${c[0]}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}</div>
+    <div class="row2" style="margin-top:14px"><label class="fld"><span>Ghi chú</span><input id="eN" placeholder="VD: cơm văn phòng" value="${e?esc(e.note):''}"></label><label class="fld"><span>Ngày</span><input id="eD" type="date" value="${e?e.date:today()}"></label></div>
+    <button class="btn red full" data-act="saveExp" data-id="${e?esc(e.id):''}" data-old="${e?esc(e.date):''}">Lưu khoản chi</button>`);
+}
+function priceSheet(){
+  const p=latestPrice();
+  openSheet(`<h3>Giá vàng hôm nay</h3>
+    <label class="fld"><span>Loại vàng</span><input id="pT" value="${esc(S.goldType)}" placeholder="VD: Nhẫn trơn 9999, SJC"></label>
+    <label class="fld"><span>Đơn vị giá bạn nhập</span><select id="pU"><option value="1">Giá cho 1 chỉ</option><option value="10">Giá cho 1 lượng (10 chỉ)</option></select></label>
+    <div class="row2"><label class="fld"><span>Giá mua vào</span><input id="pB" class="money" inputmode="decimal" placeholder="${p?N(p.buy):'VD: 15tr'}" autofocus><em class="hint"></em></label>
+    <label class="fld"><span>Giá bán ra</span><input id="pS" class="money" inputmode="decimal" placeholder="${p?N(p.sell):'VD: 15.3tr'}"><em class="hint"></em></label></div>
+    <label class="fld"><span>Ngày</span><input id="pD" type="date" value="${today()}"></label>
+    <p class="note" style="margin-top:0">Chỉ cần nhập tay khi không lấy được giá tự động, hoặc muốn dùng giá của tiệm bạn hay giao dịch. Mỗi ngày giữ một mức giá; nhập lại sẽ ghi đè.</p>
+    <button class="btn full" data-act="savePrice">Lưu giá</button>`);
+}
+function goldSheet(dir){
+  dir=dir||1;
+  openSheet(`<h3>${dir>0?'Mua vàng':'Bán vàng'}</h3>${seg('Mua vào','Bán ra',dir)}
+    <label class="fld"><span>Bạn ${dir>0?'mua':'bán'} được mấy chỉ?</span><input id="gC" class="amt" inputmode="decimal" placeholder="VD: 1 hoặc 0,5" autofocus></label>
+    <div class="row2"><label class="fld"><span>Ngày</span><input id="gD" type="date" value="${today()}"></label><label class="fld"><span>Ghi chú</span><input id="gN" placeholder="VD: BTMC Cầu Giấy"></label></div>
+    <div class="prices" style="grid-template-columns:1fr" id="gCalc"></div>
+    <details style="margin:12px 0"><summary class="mut" style="cursor:pointer;font-size:14px">Tiệm báo giá khác? Sửa giá 1 chỉ</summary>
+      <label class="fld" style="margin-top:8px"><span>Giá 1 chỉ thực tế</span><input id="gP" class="money" inputmode="decimal" placeholder="Để trống = dùng giá tự động"><em class="hint"></em></label></details>
+    <button class="btn ${dir>0?'red':''} full" data-act="saveGold">Lưu giao dịch</button>`);
+  gCalc();
+}
+function gCalc(){
+  const el=$('gCalc');if(!el)return;
+  const dir=segVal(),chi=parseNum($('gC').value),p=priceOn($('gD').value||today()),own=parseMoney($('gP').value);
+  if(!p&&!own){el.innerHTML='<div><small>Chưa có giá vàng</small><span>Nhập giá ở mục "Sửa giá 1 chỉ" bên dưới.</span></div>';return}
+  const unit=own||(dir>0?p.sell:p.buy),money=chi*unit,back=p?chi*p.buy:0,g=goldStats();
+  el.innerHTML=dir>0
+    ?`<div><small>Số tiền mua (${C(chi)} chỉ × ${N(unit)})</small><b style="font-size:26px">${V(money)}</b><span>Bán lại ngay được ${V(back)} · chênh lệch mua bán −${V(money-back)}</span></div>
+      <div><small>Sau khi mua bạn có</small><b>${C(g.chi+chi)} chỉ ≈ ${p?V((g.chi+chi)*p.buy):'–'}</b></div>`
+    :`<div><small>Số tiền nhận về (${C(chi)} chỉ × ${N(unit)})</small><b style="font-size:26px">${V(money)}</b><span>Đang có ${C(g.chi)} chỉ, còn lại ${C(Math.max(0,g.chi-chi))} chỉ</span></div>`;
+}
+function savSheet(dir){
+  openSheet(`<h3>Tiền tiết kiệm</h3>${seg('Gửi vào','Rút ra',dir)}
+    <input id="sA" class="money amt" inputmode="decimal" placeholder="0 đ" autofocus><em class="hint" style="text-align:center"></em>
+    <div class="row2" style="margin-top:12px"><label class="fld"><span>Ngày</span><input id="sD" type="date" value="${today()}"></label><label class="fld"><span>Ghi chú</span><input id="sN" placeholder="VD: gửi sổ ngân hàng"></label></div>
+    <button class="btn sl full" data-act="saveSav">Lưu</button>`);
+}
+
+/* ================= Dữ liệu mẫu ================= */
+function sample(){
+  const ns=blank();ns.sample=true;
+  const t=today(),k=mkey(t),d=+t.slice(8),pk=shiftM(k,-1);
+  const plan=()=>({income:15e6,other:1e6,saving:35e5,budget:6e6,
+    fixed:[['Tiền nhà',35e5],['Điện, nước',65e4],['Internet, điện thoại',35e4],['Trả góp xe',15e5],['Bảo hiểm',3e5]].map(([name,amount],i)=>({id:uid(),name,amount,paid:true})),
+    exp:[],savedDone:true,closed:false});
+  const gen=(mk,last)=>{const ex=[];for(let i=1;i<=last;i++){const date=mk+'-'+pad(i),f=1+((i*7)%5-2)*.1,r=v=>Math.round(v*f/1e3)*1e3;
+    const add=(cat,v,note)=>ex.push({id:uid(),date,amount:r(v),cat,note:note||'',t:i*1e4+ex.length});
+    add('Ăn sáng',30e3,'Bánh mì');add('Ăn trưa',45e3,'Cơm văn phòng');if(i<last||last===dim(mk))add('Cafe',35e3);
+    if(i%3===0)add('Xăng xe',80e3);if(i%2===0)add('Ăn tối',55e3);if(i%4===1)add('Đi chợ',160e3);if(i%7===5)add('Mua sắm',280e3);if(i%6===2)add('Giải trí',120e3,'Xem phim');}
+    return ex;};
+  ns.months[pk]=plan();ns.months[pk].exp=gen(pk,dim(pk));ns.months[pk].closed=true;
+  ns.months[k]=plan();ns.months[k].exp=gen(k,d);ns.months[k].fixed[3].paid=false;ns.months[k].fixed[4].paid=false;
+  ns.savings=[{id:uid(),date:shiftM(k,-3)+'-05',amount:25e6,note:'Số dư đầu kỳ'},{id:uid(),date:pk+'-05',amount:35e5,note:'Tiết kiệm '+mLabel(pk)},{id:uid(),date:k+'-01',amount:2e5,note:'Dư ngân sách '+mLabel(pk)},{id:uid(),date:k+'-05',amount:35e5,note:'Tiết kiệm '+mLabel(k)}];
+  ns.gold=[{id:uid(),date:shiftM(k,-3)+'-10',chi:2,price:128e5,note:'Bảo Tín Minh Châu'},{id:uid(),date:pk+'-12',chi:1,price:132e5,note:'Bảo Tín Minh Châu'}];
+  ns.goldCode='BTMC:vrtl-nhan-tron-tron-999-9-24k';ns.goldType='Bảo Tín Minh Châu · VRTL – Nhẫn tròn trơn 999.9 (24k)';
+  let b=130e5;for(let i=13;i>=1;i--){b+=((i*37)%7-3)*4e4;ns.prices.push({date:addDays(t,-i),buy:b,sell:b+4e5,code:ns.goldCode,auto:true,src:'Mẫu'})}
+  return ns;
+}
+
+/* ================= Sự kiện ================= */
+const act={
+  tab:b=>{tab=b.dataset.tab;try{localStorage.setItem(TK,tab)}catch(e){}selDay=null;render();scrollTo(0,0);if(tab==='assets'||tab==='today')autoPrice()},
+  close:closeSheet,
+  addExp:b=>expSheet(b.dataset.cat),
+  editExp:b=>{const e=M(mkey(b.dataset.d)).exp.find(x=>x.id===b.dataset.id);if(e)expSheet(null,e)},
+  delExp:b=>{const k=mkey(b.dataset.d),m=M(k,true);m.exp=m.exp.filter(x=>x.id!==b.dataset.id);mark('m-'+k);render();toast('Đã xóa khoản chi')},
+  quick:b=>{$('eA').value=N(+b.dataset.v);hint($('eA'))},
+  pickCat:b=>{$('eC').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))},
+  seg:b=>{b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));gCalc()},
+  saveExp:b=>{
+    const amount=parseMoney($('eA').value);if(amount<=0)return toast('Nhập số tiền');
+    const cat=($('eC').querySelector('.on')||{}).dataset?.cat||'Khác',date=$('eD').value||today(),note=$('eN').value.trim();
+    const id=b.dataset.id,old=b.dataset.old;let t=Date.now();
+    if(id){const om=M(mkey(old),true),e=om.exp.find(x=>x.id===id);if(e)t=e.t;om.exp=om.exp.filter(x=>x.id!==id);mark('m-'+mkey(old))}
+    const k=mkey(date);M(k,true).exp.push({id:id||uid(),date,amount,cat,note,t});mark('m-'+k);
+    closeSheet();render();
+    if(date===today()){const c=calc(k);toast(c.budget?(c.leftToday>=0?`Đã ghi ${V(amount)} · hôm nay còn ${V(c.leftToday)}`:`Đã ghi · vượt hạn mức hôm nay ${V(-c.leftToday)}`):`Đã ghi ${V(amount)}`)}else toast('Đã lưu khoản chi');
+  },
+  mShift:b=>{viewM=shiftM(viewM,+b.dataset.n);selDay=null;showAll=false;render()},
+  showAll:()=>{showAll=true;render()},
+  selDay:b=>{selDay=b.dataset.d||null;render()},
+  useSug:()=>{const c=calc(viewM);M(viewM,true).budget=c.suggested;mark('m-'+viewM);render();toast('Đã đặt ngân sách '+V(c.suggested))},
+  fxAdd:()=>{const name=$('fxN').value.trim(),amount=parseMoney($('fxA').value);if(!name||amount<=0)return toast('Nhập tên và số tiền');M(viewM,true).fixed.push({id:uid(),name,amount,paid:false});mark('m-'+viewM);render()},
+  fxPaid:b=>{const f=M(viewM,true).fixed.find(x=>x.id===b.dataset.id);if(f){f.paid=!f.paid;mark('m-'+viewM);render()}},
+  fxDel:b=>{const m=M(viewM,true);m.fixed=m.fixed.filter(x=>x.id!==b.dataset.id);mark('m-'+viewM);render()},
+  doSave:()=>{const m=M(viewM,true);S.savings.push({id:uid(),date:viewM===mkey(today())?today():viewM+'-01',amount:m.saving,note:'Tiết kiệm '+mLabel(viewM)});m.savedDone=true;mark('assets','m-'+viewM);render();toast('Đã cộng '+V(m.saving)+' vào tiết kiệm')},
+  closeMonth:()=>{const c=calc(viewM),m=M(viewM,true);S.savings.push({id:uid(),date:shiftM(viewM,1)+'-01',amount:c.remaining,note:'Dư ngân sách '+mLabel(viewM)});m.closed=true;mark('assets','m-'+viewM);render();toast('Đã chuyển '+V(c.remaining)+' vào tiết kiệm')},
+  priceSheet,
+  savePrice:()=>{
+    const u=+$('pU').value,buy=parseMoney($('pB').value)/u,sell=parseMoney($('pS').value)/u,date=$('pD').value||today();
+    if(buy<=0)return toast('Nhập giá mua vào');
+    S.goldType=$('pT').value.trim()||S.goldType;
+    S.prices=S.prices.filter(x=>!(x.date===date&&(!x.code||x.code===S.goldCode)));S.prices.push({date,buy:Math.round(buy),sell:Math.round(sell||buy),code:S.goldCode});
+    mark('assets');closeSheet();render();toast('Đã cập nhật giá vàng '+dLabel(date));
+  },
+  goldSheet:b=>goldSheet(+b.dataset.dir||1),
+  refreshPrice:()=>{autoPrice(true)},
+  doUpdate:()=>{doUpdate()},
+  checkUpd:()=>{checkUpdate(true)},
+  saveGold:()=>{
+    const dir=segVal(),chi=parseNum($('gC').value),p=priceOn($('gD').value||today()),price=parseMoney($('gP').value)||(p?(dir>0?p.sell:p.buy):0);
+    if(chi<=0)return toast('Nhập số chỉ');if(price<=0)return toast('Chưa có giá vàng, hãy nhập giá 1 chỉ');
+    if(dir<0&&chi>goldStats().chi+1e-9)return toast('Không đủ vàng để bán');
+    S.gold.push({id:uid(),date:$('gD').value||today(),chi:chi*dir,price,note:$('gN').value.trim()});
+    mark('assets');closeSheet();render();toast(dir>0?'Đã ghi mua '+C(chi)+' chỉ':'Đã ghi bán '+C(chi)+' chỉ');
+  },
+  delGold:b=>{S.gold=S.gold.filter(x=>x.id!==b.dataset.id);mark('assets');render()},
+  savSheet:b=>savSheet(+b.dataset.dir),
+  saveSav:()=>{const dir=segVal(),a=parseMoney($('sA').value);if(a<=0)return toast('Nhập số tiền');S.savings.push({id:uid(),date:$('sD').value||today(),amount:a*dir,note:$('sN').value.trim()});mark('assets');closeSheet();render();toast(dir>0?'Đã gửi thêm '+V(a):'Đã rút '+V(a))},
+  delSav:b=>{S.savings=S.savings.filter(x=>x.id!==b.dataset.id);mark('assets');render()},
+  backup:()=>{$('bk').value=JSON.stringify(S)},
+  copy:async()=>{if(!$('bk').value)$('bk').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bk').value);toast('Đã sao chép mã sao lưu')}catch(e){$('bk').select();toast('Hãy giữ và chọn Sao chép')}},
+  restore:async()=>{
+    let txt=$('rs').value.trim();const f=$('rsf').files[0];
+    if(!txt&&f)txt=await f.text();
+    try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.months)throw 0;replaceAll(Object.assign(blank(),o));render();toast('Đã khôi phục dữ liệu')}catch(e){toast('Mã sao lưu không hợp lệ')}
+  },
+  sample:()=>{replaceAll(sample());viewM=mkey(today());tab='today';render();toast('Đã nạp dữ liệu mẫu');autoPrice(true)},
+  reset:()=>{replaceAll(blank());render();toast('Đã xóa toàn bộ dữ liệu')}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||!act[b.dataset.act])return;
+  if(b.hasAttribute('data-confirm')&&!b.classList.contains('arm')){
+    b.classList.add('arm');b.dataset.txt=b.textContent;b.textContent=b.classList.contains('x')?'Xóa?':'Chạm lần nữa để xác nhận';
+    setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=b.dataset.txt}},3000);return;
+  }
+  act[b.dataset.act](b,e);
+});
+function hint(el){const h=el.nextElementSibling;if(h&&h.classList.contains('hint')){const v=parseMoney(el.value);h.textContent=v>0&&/[a-zà-ỹ,]/i.test(el.value)?'= '+V(v):''}}
+document.addEventListener('input',e=>{if(e.target.classList.contains('money'))hint(e.target);if(e.target.id==='gC'||e.target.id==='gP')gCalc()});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.plan){M(viewM,true)[el.dataset.plan]=parseMoney(el.value);mark('m-'+viewM);render()}
+  if(el.dataset.set==='goldCode'){S.goldCode=el.value;S.goldPicked=true;applyFeed();mark('assets');render();mergeHistory().then(()=>{lsSave();render()})}
+  if(el.dataset.set==='feedUrl'){S.feedUrl=el.value.trim();mark('assets');autoPrice(true);toast('Đã lưu link nguồn giá')}
+  if(el.id==='gD')gCalc();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){autoPrice();checkUpdate()}});
+setInterval(()=>{autoPrice();checkUpdate()},30*60e3);
+render();
+autoPrice();
+checkUpdate();
+/* bỏ ?v=… trên thanh địa chỉ sau khi cập nhật */
+if(/[?&]v=/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+/* Cho phép dùng offline khi cài như app */
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
