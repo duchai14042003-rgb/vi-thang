@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T12:49:29.189Z",
- "date": "2026-12-26",
+ "updated": "2026-12-26T17:59:11.973Z",
+ "date": "2026-12-27",
  "items": [
   {
    "code": "BTMC:vrtl-vang-mieng-999-9-24k",
@@ -8,7 +8,7 @@
    "name": "VRTL – Vàng miếng 999.9 (24k)",
    "buy": 13040000,
    "sell": 13440000,
-   "updated": "19:45:02 26/12/2026"
+   "updated": "22:55:02 26/12/2026"
   },
   {
    "code": "BTMC:vrtl-nhan-tron-tron-999-9-24k",
@@ -16,7 +16,7 @@
    "name": "VRTL – Nhẫn tròn trơn 999.9 (24k)",
    "buy": 13040000,
    "sell": 13440000,
-   "updated": "19:45:02 26/12/2026"
+   "updated": "22:55:02 26/12/2026"
   },
   {
    "code": "BTMC:vang-sjc-vang-mieng-999-9-24k",
@@ -24,7 +24,7 @@
    "name": "Vàng SJC – Vàng miếng 999.9 (24k)",
    "buy": 13040000,
    "sell": 13550000,
-   "updated": "19:45:02 26/12/2026"
+   "updated": "22:55:02 26/12/2026"
   },
   {
    "code": "BTMC:vang-btmc-trang-suc-bang-vang-rong-thang-long-999-9-24k",
@@ -32,7 +32,7 @@
    "name": "Vàng BTMC – Trang sức bằng Vàng Rồng Thăng Long 999.9 (24k)",
    "buy": 12840000,
    "sell": 13340000,
-   "updated": "19:45:02 26/12/2026"
+   "updated": "22:55:02 26/12/2026"
   },
   {
    "code": "BTMC:vang-btmc-trang-suc-bang-vang-rong-thang-long-99-9-24k",
@@ -40,7 +40,7 @@
    "name": "Vàng BTMC – Trang sức bằng Vàng Rồng Thăng Long 99.9 (24k)",
    "buy": 12820000,
    "sell": 13320000,
-   "updated": "19:45:02 26/12/2026"
+   "updated": "22:55:02 26/12/2026"
   },
   {
    "code": "PNJ:SJC",
