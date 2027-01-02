@@ -1,6 +1,6 @@
 {
- "updated": "2027-01-01T15:43:23.056Z",
- "date": "2027-01-01",
+ "updated": "2027-01-02T05:50:42.786Z",
+ "date": "2027-01-02",
  "items": [
   {
    "code": "BTMC:vrtl-vang-mieng-999-9-24k",
@@ -8,7 +8,7 @@
    "name": "VRTL – Vàng miếng 999.9 (24k)",
    "buy": 12990000,
    "sell": 13390000,
-   "updated": "22:40:02 01/01/2027"
+   "updated": "12:50:05 02/01/2027"
   },
   {
    "code": "BTMC:vrtl-nhan-tron-tron-999-9-24k",
@@ -16,15 +16,15 @@
    "name": "VRTL – Nhẫn tròn trơn 999.9 (24k)",
    "buy": 12990000,
    "sell": 13390000,
-   "updated": "22:40:02 01/01/2027"
+   "updated": "12:50:05 02/01/2027"
   },
   {
    "code": "BTMC:vang-sjc-vang-mieng-999-9-24k",
    "shop": "Bảo Tín Minh Châu",
    "name": "Vàng SJC – Vàng miếng 999.9 (24k)",
-   "buy": 12910000,
-   "sell": 13310000,
-   "updated": "22:40:02 01/01/2027"
+   "buy": 12950000,
+   "sell": 13350000,
+   "updated": "12:50:05 02/01/2027"
   },
   {
    "code": "BTMC:vang-btmc-trang-suc-bang-vang-rong-thang-long-999-9-24k",
@@ -32,7 +32,7 @@
    "name": "Vàng BTMC – Trang sức bằng Vàng Rồng Thăng Long 999.9 (24k)",
    "buy": 12790000,
    "sell": 13290000,
-   "updated": "22:40:02 01/01/2027"
+   "updated": "12:50:05 02/01/2027"
   },
   {
    "code": "BTMC:vang-btmc-trang-suc-bang-vang-rong-thang-long-99-9-24k",
@@ -40,7 +40,7 @@
    "name": "Vàng BTMC – Trang sức bằng Vàng Rồng Thăng Long 99.9 (24k)",
    "buy": 12770000,
    "sell": 13270000,
-   "updated": "22:40:02 01/01/2027"
+   "updated": "12:50:05 02/01/2027"
   },
   {
    "code": "PNJ:SJC",
@@ -48,143 +48,143 @@
    "name": "Vàng miếng SJC 999.9",
    "buy": 12910000,
    "sell": 13310000,
-   "updated": "31/12/2026 13:48:58"
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:N24K",
    "shop": "PNJ",
    "name": "Nhẫn Trơn PNJ 999.9",
-   "buy": 12600000,
-   "sell": 13050000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12800000,
+   "sell": 13250000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:KB",
    "shop": "PNJ",
    "name": "Vàng Kim Bảo 999.9",
-   "buy": 12600000,
-   "sell": 13050000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12800000,
+   "sell": 13250000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:TL",
    "shop": "PNJ",
    "name": "Vàng Phúc Lộc Tài 999.9",
-   "buy": 12600000,
-   "sell": 13050000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12800000,
+   "sell": 13250000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:PNJ",
    "shop": "PNJ",
    "name": "Vàng PNJ - Phượng Hoàng",
-   "buy": 12600000,
-   "sell": 13050000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12800000,
+   "sell": 13250000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:24K",
    "shop": "PNJ",
    "name": "Vàng nữ trang 999.9",
-   "buy": 12400000,
-   "sell": 12850000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12600000,
+   "sell": 13050000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:999",
    "shop": "PNJ",
    "name": "Vàng nữ trang 999",
-   "buy": 12387000,
-   "sell": 12837000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12587000,
+   "sell": 13037000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:9920",
    "shop": "PNJ",
    "name": "Vàng nữ trang 9920",
-   "buy": 12127000,
-   "sell": 12747000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12326000,
+   "sell": 12946000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:99",
    "shop": "PNJ",
    "name": "Vàng nữ trang 99",
-   "buy": 12102000,
-   "sell": 12722000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 12300000,
+   "sell": 12920000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:22K",
    "shop": "PNJ",
    "name": "Vàng 916 (22K)",
-   "buy": 11151000,
-   "sell": 11771000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 11334000,
+   "sell": 11954000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:75",
    "shop": "PNJ",
    "name": "Vàng 750 (18K)",
-   "buy": 9018000,
-   "sell": 9638000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 9168000,
+   "sell": 9788000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:68",
    "shop": "PNJ",
    "name": "Vàng 680 (16.3K)",
-   "buy": 8118000,
-   "sell": 8738000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 8254000,
+   "sell": 8874000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:65",
    "shop": "PNJ",
    "name": "Vàng 650 (15.6K)",
-   "buy": 7733000,
-   "sell": 8353000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 7863000,
+   "sell": 8483000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:61",
    "shop": "PNJ",
    "name": "Vàng 610 (14.6K)",
-   "buy": 7219000,
-   "sell": 7839000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 7341000,
+   "sell": 7961000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:58.5",
    "shop": "PNJ",
    "name": "Vàng 585 (14K)",
-   "buy": 6897000,
-   "sell": 7517000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 7014000,
+   "sell": 7634000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:41",
    "shop": "PNJ",
    "name": "Vàng 416 (10K)",
-   "buy": 4726000,
-   "sell": 5346000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 4809000,
+   "sell": 5429000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:37.5",
    "shop": "PNJ",
    "name": "Vàng 375 (9K)",
-   "buy": 4199000,
-   "sell": 4819000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 4274000,
+   "sell": 4894000,
+   "updated": "02/01/2027 12:25:29"
   },
   {
    "code": "PNJ:33",
    "shop": "PNJ",
    "name": "Vàng 333 (8K)",
-   "buy": 3659000,
-   "sell": 4279000,
-   "updated": "31/12/2026 13:48:58"
+   "buy": 3726000,
+   "sell": 4346000,
+   "updated": "02/01/2027 12:25:29"
   }
  ]
 }
